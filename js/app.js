@@ -173,6 +173,7 @@
     stopTimer();
     state.session = null;
     $('navbar').classList.add('hidden');
+    $('mobile-bottom-nav').classList.add('hidden');
     $('reg-error-msg').classList.add('hidden');
     renderExistingAccountChips();
     showView('onboarding');
@@ -245,14 +246,13 @@
 
   function enterMainSite(user, showWelcome) {
     $('navbar').classList.remove('hidden');
+    $('mobile-bottom-nav').classList.remove('hidden');
     renderProfileUI();
     renderCoinHeaderUI();
     renderDashboard();
     renderCoinsView();
 
-    document.querySelectorAll('.nav-link[data-nav]').forEach((b) => {
-      b.classList.toggle('active', b.dataset.nav === 'home');
-    });
+    setActiveNav('home');
     showView('home');
 
     if (showWelcome) {
@@ -271,10 +271,20 @@
   }
 
   /* ==================== View Navigation ==================== */
+  function setActiveNav(target) {
+    document.querySelectorAll('[data-nav]').forEach((b) => {
+      b.classList.toggle('active', b.dataset.nav === target);
+    });
+  }
+
   function showView(viewKey) {
     Object.entries(views).forEach(([key, el]) => {
       if (el) el.classList.toggle('active', key === viewKey);
     });
+    if (document.body && document.body.classList) {
+      document.body.classList.toggle('is-onboarding', viewKey === 'onboarding');
+      document.body.classList.toggle('is-quiz', viewKey === 'quiz');
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -1250,14 +1260,12 @@
       else showView('home');
     });
 
-    document.querySelectorAll('.nav-link[data-nav]').forEach((btn) => {
+    document.querySelectorAll('.nav-link[data-nav], .mob-nav-btn[data-nav]').forEach((btn) => {
       btn.addEventListener('click', () => {
         if (!getActiveUser()) return;
         const target = btn.dataset.nav;
         const navigateTarget = () => {
-          document.querySelectorAll('.nav-link[data-nav]').forEach((b) => {
-            b.classList.toggle('active', b === btn);
-          });
+          setActiveNav(target);
           if (target === 'coins') {
             syncUsersWithServer(false);
             renderCoinsView();
@@ -1289,9 +1297,7 @@
     $('nav-coin-chip').addEventListener('click', () => {
       if (!getActiveUser()) return;
       const openCoinsPage = () => {
-        document.querySelectorAll('.nav-link[data-nav]').forEach((b) => {
-          b.classList.toggle('active', b.dataset.nav === 'coins');
-        });
+        setActiveNav('coins');
         syncUsersWithServer(false);
         renderCoinsView();
         showView('coins');
@@ -1313,16 +1319,12 @@
     });
 
     $('coins-go-home-btn').addEventListener('click', () => {
-      document.querySelectorAll('.nav-link[data-nav]').forEach((b) => {
-        b.classList.toggle('active', b.dataset.nav === 'home');
-      });
+      setActiveNav('home');
       showView('home');
     });
 
     $('coins-go-tests-btn').addEventListener('click', () => {
-      document.querySelectorAll('.nav-link[data-nav]').forEach((b) => {
-        b.classList.toggle('active', b.dataset.nav === 'subjects');
-      });
+      setActiveNav('subjects');
       showView('home');
       $('subjects-section').scrollIntoView({ behavior: 'smooth' });
     });
@@ -1410,6 +1412,7 @@
     });
 
     $('open-cheatsheet-btn').addEventListener('click', () => openCheatsheetModal('math'));
+    $('mobile-cheatsheet-btn').addEventListener('click', () => openCheatsheetModal('math'));
     $('open-cheatsheet-inline').addEventListener('click', () => openCheatsheetModal('math'));
     $('close-cheatsheet-btn').addEventListener('click', closeAllModals);
     document.querySelectorAll('.cs-tab').forEach((tab) => {

@@ -1,8 +1,10 @@
 const http = require('http');
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 
 const ROOT_DIR = __dirname;
+const HOST = process.env.HOST || '0.0.0.0';
 const START_PORT = Number(process.env.PORT) || 5173;
 const USERS_DB_FILE = path.join(ROOT_DIR, 'users-db.json');
 
@@ -16,6 +18,19 @@ const MIME_TYPES = {
   '.jpg': 'image/jpeg',
   '.ico': 'image/x-icon'
 };
+
+function getLanAddresses() {
+  const ifaces = os.networkInterfaces();
+  const addrs = [];
+  for (const name of Object.keys(ifaces)) {
+    for (const info of ifaces[name] || []) {
+      if (info.family === 'IPv4' && !info.internal) {
+        addrs.push(info.address);
+      }
+    }
+  }
+  return addrs;
+}
 
 function readUsersDb() {
   try {
@@ -138,11 +153,17 @@ function startListening(port) {
     process.exit(1);
   });
 
-  server.listen(port, '127.0.0.1', () => {
+  server.listen(port, HOST, () => {
+    const lanIps = getLanAddresses();
     console.log('');
     console.log('  Milliy Sertifikat Tayyorlov & Mok serveri ishga tushdi!');
-    console.log(`  Brauzerda ochish: http://localhost:${port}`);
-    console.log('  To‘xtatish uchun: Ctrl + C');
+    console.log(`  Kompyuterdan:          http://localhost:${port}`);
+    if (lanIps.length > 0) {
+      lanIps.forEach((ip) => {
+        console.log(`  Telefondan (Wi-Fi):    http://${ip}:${port}`);
+      });
+    }
+    console.log('  To‘xtatish uchun:      Ctrl + C');
     console.log('');
   });
 }
