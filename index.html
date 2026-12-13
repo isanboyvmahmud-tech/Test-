@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Milliy Sertifikat — 30 talik Test va Mok Platformasi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Ambient Background Decor -->
+  <div class="bg-ambient" aria-hidden="true">
+    <div class="bg-blob bg-blob-1"></div>
+    <div class="bg-blob bg-blob-2"></div>
+    <div class="bg-grid"></div>
+  </div>
+
+  <!-- Top Navigation (shown after registration) -->
+  <header class="navbar hidden" id="navbar">
+    <div class="container navbar-inner">
+      <button type="button" class="brand" id="nav-home-brand" aria-label="Bosh sahifa">
+        <span class="brand-logo">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+            <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong>MilliySertifikat</strong>
+          <small>30 talik Test &amp; Mok</small>
+        </span>
+      </button>
+
+      <nav class="nav-links" aria-label="Asosiy navigatsiya">
+        <button type="button" class="nav-link active" data-nav="home">Bosh sahifa</button>
+        <button type="button" class="nav-link" data-nav="subjects">3 ta Fan (30 talik)</button>
+        <button type="button" class="nav-link nav-link-coins" data-nav="coins">Coin &amp; Do'kon</button>
+        <button type="button" class="nav-link" id="open-cheatsheet-btn">Tezkor qoidalar</button>
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" class="coin-chip" id="nav-coin-chip" title="Coin Do'koni va O'rinlar">
+          <span class="coin-icon-svg" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <circle cx="12" cy="12" r="9"/>
+              <path d="M12 7v10M9.5 10.5c0-1 1.1-1.5 2.5-1.5s2.5.5 2.5 1.5-1.1 1.5-2.5 1.5-2.5.5-2.5 1.5 1.1 1.5 2.5 1.5 2.5-.5 2.5-1.5"/>
+            </svg>
+          </span>
+          <strong id="nav-coin-balance">0</strong>
+          <small>Coin</small>
+        </button>
+        <button type="button" class="profile-chip" id="open-profile-btn" title="Ismni o'zgartirish">
+          <span class="profile-avatar" id="profile-avatar-letter">T</span>
+          <span class="profile-name" id="profile-name-label">Talaba</span>
+        </button>
+        <button type="button" class="icon-btn" id="theme-toggle-btn" aria-label="Tungi rejimni almashtirish" title="Tungi / Kunduzgi rejim">
+          <svg class="icon-sun" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+          <svg class="icon-moon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <!-- ==================== VIEW 0: ONBOARDING & REGISTRATION ==================== -->
+    <section id="view-onboarding" class="view active">
+      <div class="container">
+        <div class="onboarding-shell">
+          <!-- Left: Thorough Website Guide Before Entering -->
+          <div class="onboarding-guide">
+            <div class="onb-brand-row">
+              <span class="brand-logo">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+                  <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+                </svg>
+              </span>
+              <span class="brand-text">
+                <strong>MilliySertifikat</strong>
+                <small>Tayyorlov • Mok • Coin Platformasi</small>
+              </span>
+            </div>
+
+            <div class="hero-badge">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <circle cx="12" cy="12" r="10"/>
+                <path d="M12 16v-4M12 8h.01"/>
+              </svg>
+              <span>Saytga kirishdan oldin platforma bilan tanishing</span>
+            </div>
+
+            <h1 class="onb-title">
+              Sayt qanday ishlaydi? <span class="text-gradient">Qisqa va aniq qo‘llanma</span>
+            </h1>
+            <p class="onb-subtitle">
+              Bu platforma Milliy Sertifikat imtihoniga samarali tayyorlanish, bilimingizni real sharoitda sinash va to‘g‘ri javoblar orqali Coin yig‘ib sovg‘alar olish uchun yaratilgan.
+            </p>
+
+            <div class="guide-steps-grid">
+              <div class="guide-card glass-card">
+                <span class="guide-num">01</span>
+                <div>
+                  <h3>3 ta fan — har birida 30 ta savol</h3>
+                  <p><strong>Matematika</strong>, <strong>Ona tili</strong> va <strong>Ingliz tili</strong> fanlaridan testlar tuzilgan. Barcha savollar <strong>osondan boshlab qiyiniga</strong> (Oson → O‘rta → Qiyin) qarab boradi.</p>
+                </div>
+              </div>
+
+              <div class="guide-card glass-card">
+                <span class="guide-num num-gold">02</span>
+                <div>
+                  <h3>20 tasi Test + 10 tasi Mok bloki</h3>
+                  <p>Dastlabki <strong>1–20-savollar</strong> — o‘quv Testi (har bir savoldan keyin yechim va izohni tekshirish mumkin). Oxirgi <strong>21–30-savollar</strong> esa — haqiqiy <strong>Mok</strong> qismi (javoblar oxirida ochiladi).</p>
+                </div>
+              </div>
+
+              <div class="guide-card glass-card">
+                <span class="guide-num num-emerald">03</span>
+                <div>
+                  <h3>Har to‘g‘ri javobga +3 Coin va 10 ta sovg‘a</h3>
+                  <p>Har bir topilgan test savolingiz uchun hamyoningizga <strong>+3 Coin</strong> qo‘shiladi. To‘plagan Coinlaringizga <strong>3 000</strong> (Zakolka) dan <strong>50 000 Coingacha</strong> (AirPods, Xudi, Uzuk) sovg‘alarni sotib olishingiz mumkin.</p>
+                </div>
+              </div>
+
+              <div class="guide-card glass-card">
+                <span class="guide-num num-sky">04</span>
+                <div>
+                  <h3>Haqiqiy O‘rinlar (Reyting) va Sertifikat</h3>
+                  <p>Test yakunida <strong>75 ballik</strong> tizimda daraja (<code>A+</code> dan <code>C</code> gacha) va chop etiladigan sertifikat beriladi. Reyting jadvalida esa faqat ro‘yxatdan o‘tgan haqiqiy ishtirokchilar bellashadilar!</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Mandatory Registration Before Entering Site -->
+          <aside class="onboarding-form-card glass-card">
+            <div class="onb-form-head">
+              <span class="section-tag">1-qadam • Kirish</span>
+              <h2>Ro‘yxatdan o‘tish</h2>
+              <p>Saytga kirish uchun ism va familiyangizni kiriting. Coinlaringiz va reyting o‘rningiz shu hisobingizda saqlanadi.</p>
+            </div>
+
+            <form id="onboarding-form" class="onb-form" novalidate>
+              <div class="form-field">
+                <label for="reg-first-name">Ismingiz</label>
+                <input type="text" id="reg-first-name" class="text-input" placeholder="Masalan: Sardor" maxlength="30" required />
+              </div>
+
+              <div class="form-field">
+                <label for="reg-last-name">Familiyangiz</label>
+                <input type="text" id="reg-last-name" class="text-input" placeholder="Masalan: Aliyev" maxlength="35" required />
+              </div>
+
+              <p class="form-error hidden" id="reg-error-msg"></p>
+
+              <button type="submit" class="btn btn-primary btn-lg btn-full">
+                Tushundim, Saytga kirish →
+              </button>
+            </form>
+
+            <div class="onb-existing hidden" id="reg-existing-wrap">
+              <span class="onb-existing-label">Avval ro‘yxatdan o‘tgan hisobga tez kirish:</span>
+              <div class="onb-existing-list" id="reg-existing-accounts"></div>
+            </div>
+
+            <div class="onb-footer-note">
+              <span>Ertagangi Milliy Sertifikat imtihoningizda omad tilaymiz!</span>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 1: HOME / DASHBOARD ==================== -->
+    <section id="view-home" class="view">
+      <div class="container">
+        <!-- Hero Banner -->
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <div class="hero-badge">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+              </svg>
+              <span>Ertagangi Milliy Sertifikat imtihoniga maxsus tayyorgarlik</span>
+            </div>
+            <h1 class="hero-title">
+              Har bir fandan <span class="text-gradient">30 talik test:</span> 20 tasi Test + <span class="text-gradient-gold">10 tasi Mok</span>
+            </h1>
+            <p class="hero-subtitle">
+              Matematika, Ona tili va Ingliz tili fanlaridan har bir testda <strong>30 ta savol</strong> bor: dastlabki <strong>20 tasi Test</strong> (osondan boshlab qiyiniga, yechim va izoh bilan), oxirgi <strong>10 tasi (21–30) esa Mok</strong> imtihon qismi!
+            </p>
+            <div class="hero-cta">
+              <button type="button" class="btn btn-primary btn-lg" id="hero-scroll-subjects">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <polygon points="5 3 19 12 5 21 5 3"/>
+                </svg>
+                Testlarni tanlash (3 ta fan)
+              </button>
+              <button type="button" class="btn btn-secondary btn-lg" id="hero-open-rules">
+                Tezkor qoidalar
+              </button>
+            </div>
+            <div class="hero-highlights">
+              <div class="highlight-item">
+                <span class="highlight-dot dot-green"></span>
+                <span>1–7 Oson</span>
+              </div>
+              <div class="highlight-item">
+                <span class="highlight-dot dot-amber"></span>
+                <span>8–14 O'rta</span>
+              </div>
+              <div class="highlight-item">
+                <span class="highlight-dot dot-rose"></span>
+                <span>15–20 Qiyin</span>
+              </div>
+              <div class="highlight-item">
+                <span class="highlight-dot dot-indigo"></span>
+                <span>21–30 Mok bloki (10 ta)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Stats Card -->
+          <aside class="stats-panel glass-card">
+            <div class="stats-panel-header">
+              <div>
+                <span class="stats-eyebrow">Shaxsiy ko'rsatkich</span>
+                <h2 class="stats-title" id="stats-greeting">Tayyorgarlik holati</h2>
+              </div>
+              <div class="grade-pill" id="stats-avg-grade">--</div>
+            </div>
+            <div class="stats-metrics">
+              <div class="metric-box">
+                <span class="metric-label">Ishlangan savol</span>
+                <strong class="metric-value" id="stat-total-questions">0</strong>
+              </div>
+              <div class="metric-box">
+                <span class="metric-label">O'rtacha aniqlik</span>
+                <strong class="metric-value" id="stat-avg-accuracy">0%</strong>
+              </div>
+              <div class="metric-box">
+                <span class="metric-label">Topshirilgan test</span>
+                <strong class="metric-value" id="stat-tests-done">0</strong>
+              </div>
+            </div>
+            <div class="stats-roadmap">
+              <div class="roadmap-head">
+                <span>Imtihonoldi maslahat</span>
+                <button type="button" class="text-link" id="open-cheatsheet-inline">Qoidalar →</button>
+              </div>
+              <p class="roadmap-tip" id="daily-tip">
+                Testda avval 1–20-savollarni xatosiz yechib izohlarini tekshiring, so'ng 21–30-savollardagi Mok qismini imtihon tartibida yakunlang!
+              </p>
+            </div>
+          </aside>
+        </div>
+
+        <!-- Section: 3 Subjects (Each 30 questions: 20 Test + 10 Mok) -->
+        <section class="section-block" id="subjects-section">
+          <div class="section-header">
+            <div>
+              <span class="section-tag">3 ta asosiy fan • Har biri 30 talik</span>
+              <h2 class="section-title">Fanlar bo'yicha testlar (20 Test + 10 Mok)</h2>
+              <p class="section-desc">Har bir fanni boshlaganingizda jami 30 ta savol beriladi: 1–20-savollar osondan qiyiniga boruvchi Test, 21–30-savollar esa Mok imtihon bloki.</p>
+            </div>
+          </div>
+
+          <div class="subjects-grid">
+            <!-- Matematika Card -->
+            <article class="subject-card subject-math">
+              <div class="subject-card-top">
+                <div class="subject-icon icon-math">
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M18 4H6l6 8-6 8h12"/>
+                  </svg>
+                </div>
+                <div class="subject-meta">
+                  <span class="question-count-badge">30 savol • 20 Test + 10 Mok</span>
+                  <span class="best-score-badge" id="best-math">Hali ishlanmagan</span>
+                </div>
+              </div>
+              <h3 class="subject-name">Matematika</h3>
+              <p class="subject-info">Sonlar va foizlardan tortib logarifm, hosila, integral va stereometriyagacha. Oxirgi 10 savol — maxsus Mok bloki.</p>
+              <div class="difficulty-bar-wrap">
+                <div class="difficulty-bar">
+                  <span class="seg-easy" style="width:23%"></span>
+                  <span class="seg-medium" style="width:23%"></span>
+                  <span class="seg-hard" style="width:21%"></span>
+                  <span class="seg-mok" style="width:33%"></span>
+                </div>
+                <div class="difficulty-labels">
+                  <span>1–20 Test (Oson→Qiyin)</span>
+                  <span class="lbl-mok">21–30 Mok (10)</span>
+                </div>
+              </div>
+              <div class="topic-tags">
+                <span>Algebra</span>
+                <span>Geometriya</span>
+                <span>Hosila &amp; Integral</span>
+                <span>Mok bloki</span>
+              </div>
+              <div class="subject-actions single-action">
+                <button type="button" class="btn btn-primary btn-full" data-start-test="math">
+                  Testni boshlash (30 savol)
+                </button>
+              </div>
+            </article>
+
+            <!-- Ona tili Card -->
+            <article class="subject-card subject-onatili">
+              <div class="subject-card-top">
+                <div class="subject-icon icon-onatili">
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+                    <path d="M8 7h6M8 11h8"/>
+                  </svg>
+                </div>
+                <div class="subject-meta">
+                  <span class="question-count-badge">30 savol • 20 Test + 10 Mok</span>
+                  <span class="best-score-badge" id="best-onatili">Hali ishlanmagan</span>
+                </div>
+              </div>
+              <h3 class="subject-name">Ona tili</h3>
+              <p class="subject-info">Fonetika, imlo va so'z turkumlaridan sintaksis, matn tahlili va badiiy san'atlargacha. Oxirgi 10 savol — maxsus Mok bloki.</p>
+              <div class="difficulty-bar-wrap">
+                <div class="difficulty-bar">
+                  <span class="seg-easy" style="width:23%"></span>
+                  <span class="seg-medium" style="width:23%"></span>
+                  <span class="seg-hard" style="width:21%"></span>
+                  <span class="seg-mok" style="width:33%"></span>
+                </div>
+                <div class="difficulty-labels">
+                  <span>1–20 Test (Oson→Qiyin)</span>
+                  <span class="lbl-mok">21–30 Mok (10)</span>
+                </div>
+              </div>
+              <div class="topic-tags">
+                <span>Fonetika &amp; Imlo</span>
+                <span>Sintaksis</span>
+                <span>Matn &amp; Adabiyot</span>
+                <span>Mok bloki</span>
+              </div>
+              <div class="subject-actions single-action">
+                <button type="button" class="btn btn-emerald btn-full" data-start-test="onatili">
+                  Testni boshlash (30 savol)
+                </button>
+              </div>
+            </article>
+
+            <!-- Ingliz tili Card -->
+            <article class="subject-card subject-english">
+              <div class="subject-card-top">
+                <div class="subject-icon icon-english">
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"/>
+                    <path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+                  </svg>
+                </div>
+                <div class="subject-meta">
+                  <span class="question-count-badge">30 savol • 20 Test + 10 Mok</span>
+                  <span class="best-score-badge" id="best-english">Hali ishlanmagan</span>
+                </div>
+              </div>
+              <h3 class="subject-name">Ingliz tili</h3>
+              <p class="subject-info">B1 grammatikadan B2–C1 Conditionals, Inversion va Reading tahliligacha. Oxirgi 10 savol — maxsus Mok bloki.</p>
+              <div class="difficulty-bar-wrap">
+                <div class="difficulty-bar">
+                  <span class="seg-easy" style="width:23%"></span>
+                  <span class="seg-medium" style="width:23%"></span>
+                  <span class="seg-hard" style="width:21%"></span>
+                  <span class="seg-mok" style="width:33%"></span>
+                </div>
+                <div class="difficulty-labels">
+                  <span>1–20 Test (B1→C1)</span>
+                  <span class="lbl-mok">21–30 Mok (10)</span>
+                </div>
+              </div>
+              <div class="topic-tags">
+                <span>Tenses &amp; Modals</span>
+                <span>Inversion</span>
+                <span>Reading C1</span>
+                <span>Mok bloki</span>
+              </div>
+              <div class="subject-actions single-action">
+                <button type="button" class="btn btn-sky btn-full" data-start-test="english">
+                  Testni boshlash (30 savol)
+                </button>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- Section: Recent History -->
+        <section class="section-block" id="history-section">
+          <div class="section-header">
+            <div>
+              <span class="section-tag">Natijalar jurnali</span>
+              <h2 class="section-title">Oxirgi topshirilgan testlar</h2>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm" id="clear-history-btn">Tarixni tozalash</button>
+          </div>
+          <div id="history-list" class="history-grid">
+            <div class="empty-history">
+              <p>Hali birorta test topshirilmagan. Yuqoridan fanlardan birini tanlab 30 talik testni boshlang!</p>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: QUIZ ARENA (20 TEST + 10 MOK) ==================== -->
+    <section id="view-quiz" class="view">
+      <div class="container">
+        <!-- Exam Top Bar -->
+        <div class="quiz-topbar glass-card">
+          <div class="quiz-topbar-left">
+            <button type="button" class="btn btn-ghost btn-sm" id="quiz-exit-btn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M19 12H5M12 19l-7-7 7-7"/>
+              </svg>
+              Chiqish
+            </button>
+            <div class="quiz-identity">
+              <span class="quiz-mode-pill" id="quiz-mode-pill">Test qismi (1–20)</span>
+              <strong class="quiz-subject-title" id="quiz-subject-title">Matematika</strong>
+            </div>
+          </div>
+
+          <div class="quiz-topbar-center">
+            <div class="difficulty-stage-pills" id="difficulty-stage-pills">
+              <span class="stage-pill" data-stage="oson">1–7 Oson</span>
+              <span class="stage-sep">→</span>
+              <span class="stage-pill" data-stage="orta">8–14 O'rta</span>
+              <span class="stage-sep">→</span>
+              <span class="stage-pill" data-stage="qiyin">15–20 Qiyin</span>
+              <span class="stage-sep">→</span>
+              <span class="stage-pill" data-stage="mok">21–30 Mok</span>
+            </div>
+          </div>
+
+          <div class="quiz-topbar-right">
+            <div class="timer-pill" id="quiz-timer-pill">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <circle cx="12" cy="12" r="10"/>
+                <polyline points="12 6 12 12 16 14"/>
+              </svg>
+              <span id="quiz-timer-display">50:00</span>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" id="quiz-finish-top-btn">Yakunlash</button>
+          </div>
+        </div>
+
+        <!-- Linear Progress Bar -->
+        <div class="quiz-progress-track">
+          <div class="quiz-progress-fill" id="quiz-progress-fill"></div>
+        </div>
+
+        <!-- Workspace Grid -->
+        <div class="quiz-workspace">
+          <!-- Left: Question Panel -->
+          <div class="question-panel glass-card">
+            <div class="question-header">
+              <div class="question-badges">
+                <span class="q-num-badge" id="q-num-badge">Savol 1 / 30</span>
+                <span class="q-section-badge" id="q-section-badge">Asosiy Test</span>
+                <span class="q-diff-badge" id="q-diff-badge">Oson</span>
+                <span class="q-topic-badge" id="q-topic-badge">Mavzu</span>
+              </div>
+              <button type="button" class="flag-btn" id="q-flag-btn" title="Keyinroq tekshirish uchun belgilash (F)">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+                  <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/>
+                  <line x1="4" y1="22" x2="4" y2="15"/>
+                </svg>
+                <span id="q-flag-text">Belgilash</span>
+              </button>
+            </div>
+
+            <!-- Mok Block Notice (Shown on Q 21-30) -->
+            <div class="mok-notice-strip hidden" id="mok-notice-strip">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <circle cx="12" cy="12" r="10"/>
+                <polyline points="12 6 12 12 16 14"/>
+              </svg>
+              <span><strong>Mok bloki (21–30):</strong> Haqiqiy imtihon shartlari — javob va izohlar test yakunlangandan so'ng ko'rsatiladi.</span>
+            </div>
+
+            <!-- Optional Reading/Context Passage -->
+            <div class="q-passage hidden" id="q-passage-box">
+              <div class="q-passage-label" id="q-passage-label">Matn</div>
+              <div class="q-passage-body" id="q-passage-body"></div>
+            </div>
+
+            <!-- Question Text -->
+            <div class="q-text" id="q-text"></div>
+
+            <!-- Options A B C D -->
+            <div class="options-list" id="options-list"></div>
+
+            <!-- Instant Explanation Box (Available in Test 1–20 section) -->
+            <div class="explanation-box hidden" id="explanation-box">
+              <div class="explanation-head" id="explanation-head">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <circle cx="12" cy="12" r="10"/>
+                  <path d="M12 16v-4M12 8h.01"/>
+                </svg>
+                <span id="explanation-status-text">Yechim va izoh</span>
+              </div>
+              <div class="explanation-body" id="explanation-body"></div>
+            </div>
+
+            <!-- Bottom Controls -->
+            <div class="question-footer">
+              <button type="button" class="btn btn-secondary" id="prev-q-btn">
+                ← Oldingi
+              </button>
+              <div class="question-footer-center">
+                <button type="button" class="btn btn-emerald hidden" id="check-answer-btn">
+                  Javobni tekshirish
+                </button>
+                <span class="shortcut-hint">Klaviatura: 1–4 yoki A–D • ← →</span>
+              </div>
+              <button type="button" class="btn btn-primary" id="next-q-btn">
+                Keyingi →
+              </button>
+            </div>
+          </div>
+
+          <!-- Right: Question Navigator Sidebar -->
+          <aside class="navigator-panel glass-card">
+            <div class="nav-panel-head">
+              <h3>Savollar xaritasi</h3>
+              <span class="answered-counter" id="answered-counter">0 / 30</span>
+            </div>
+
+            <div class="nav-legend">
+              <span><i class="leg-dot leg-current"></i>Joriy</span>
+              <span><i class="leg-dot leg-answered"></i>Belgilangan</span>
+              <span><i class="leg-dot leg-flagged"></i>Shubhali</span>
+              <span><i class="leg-dot leg-mok"></i>Mok (21–30)</span>
+            </div>
+
+            <div class="palette-grid" id="palette-grid"></div>
+
+            <div class="nav-panel-footer">
+              <button type="button" class="btn btn-gold btn-full" id="quiz-finish-side-btn">
+                Testni Yakunlash va Tekshirish
+              </button>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: RESULTS & CERTIFICATE ==================== -->
+    <section id="view-results" class="view">
+      <div class="container">
+        <!-- Results Summary Banner -->
+        <div class="results-hero glass-card">
+          <div class="results-score-visual">
+            <div class="score-ring-wrap">
+              <svg class="score-ring" viewBox="0 0 140 140">
+                <circle class="ring-bg" cx="70" cy="70" r="58"/>
+                <circle class="ring-progress" id="result-ring-circle" cx="70" cy="70" r="58"/>
+              </svg>
+              <div class="score-ring-center">
+                <span class="ring-grade" id="result-grade-letter">A+</span>
+                <span class="ring-percent" id="result-percent-text">95%</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="results-summary-copy">
+            <span class="results-mode-tag" id="result-mode-tag">Matematika (30 savol)</span>
+            <h1 class="results-title" id="result-headline">Ajoyib natija!</h1>
+            <p class="results-message" id="result-submessage"></p>
+
+            <div class="results-kpi-row">
+              <div class="kpi-pill">
+                <span>To'g'ri javoblar</span>
+                <strong id="result-raw-score">27 / 30</strong>
+              </div>
+              <div class="kpi-pill">
+                <span>Sertifikat balli</span>
+                <strong id="result-cert-score">71.5 / 75</strong>
+              </div>
+              <div class="kpi-pill kpi-coin">
+                <span>Topilgan Coin</span>
+                <strong id="result-coins-earned">+0 Coin</strong>
+              </div>
+              <div class="kpi-pill">
+                <span>Sarflangan vaqt</span>
+                <strong id="result-time-spent">22:10</strong>
+              </div>
+              <div class="kpi-pill">
+                <span>Daraja</span>
+                <strong id="result-level-label">A+ (Oliy)</strong>
+              </div>
+            </div>
+
+            <div class="results-actions">
+              <button type="button" class="btn btn-primary" id="retry-mistakes-btn">
+                Xatolarni qayta ishlash
+              </button>
+              <button type="button" class="btn btn-secondary" id="retake-test-btn">
+                Qayta topshirish
+              </button>
+              <button type="button" class="btn btn-outline" id="print-cert-btn">
+                Sertifikatni chop etish
+              </button>
+              <button type="button" class="btn btn-ghost" id="back-home-results-btn">
+                Bosh sahifa
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Difficulty & Section Breakdown + Certificate Preview -->
+        <div class="results-details-grid">
+          <div class="breakdown-card glass-card">
+            <h3>Bo'limlar va qiyinlik tahlili</h3>
+
+            <!-- 20 Test vs 10 Mok split -->
+            <div class="section-split-grid" id="section-split-grid">
+              <div class="split-box split-test">
+                <span>Asosiy Test (1–20)</span>
+                <strong id="bd-test-part">0 / 20</strong>
+              </div>
+              <div class="split-box split-mok">
+                <span>Mok Qismi (21–30)</span>
+                <strong id="bd-mok-part">0 / 10</strong>
+              </div>
+            </div>
+
+            <div class="breakdown-bars">
+              <div class="bd-row">
+                <div class="bd-label">
+                  <span class="q-diff-badge diff-oson">Oson</span>
+                  <strong id="bd-easy-val">0 / 0</strong>
+                </div>
+                <div class="bd-track"><div class="bd-fill fill-oson" id="bd-easy-bar"></div></div>
+              </div>
+              <div class="bd-row">
+                <div class="bd-label">
+                  <span class="q-diff-badge diff-orta">O'rta</span>
+                  <strong id="bd-med-val">0 / 0</strong>
+                </div>
+                <div class="bd-track"><div class="bd-fill fill-orta" id="bd-med-bar"></div></div>
+              </div>
+              <div class="bd-row">
+                <div class="bd-label">
+                  <span class="q-diff-badge diff-qiyin">Qiyin</span>
+                  <strong id="bd-hard-val">0 / 0</strong>
+                </div>
+                <div class="bd-track"><div class="bd-fill fill-qiyin" id="bd-hard-bar"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Printable Certificate Preview -->
+          <div class="certificate-card" id="printable-certificate">
+            <div class="cert-border">
+              <div class="cert-header">
+                <span class="cert-org">MILLIY SERTIFIKAT TAYYORLOV MARKAZI</span>
+                <span class="cert-seal" id="cert-seal-grade">A+</span>
+              </div>
+              <div class="cert-label">NATIJA SERTIFIKATI (TEST + MOK)</div>
+              <div class="cert-student" id="cert-student-name">Talaba</div>
+              <div class="cert-meta" id="cert-exam-name">Matematika • 30 savol</div>
+              <div class="cert-scores">
+                <div>
+                  <small>Ball (75 dan)</small>
+                  <strong id="cert-points">70.0</strong>
+                </div>
+                <div>
+                  <small>To'g'ri</small>
+                  <strong id="cert-correct">28/30</strong>
+                </div>
+                <div>
+                  <small>Sana</small>
+                  <strong id="cert-date">13.12.2026</strong>
+                </div>
+              </div>
+              <div class="cert-footer-note">Ertagangi rasmiy imtihonda ham shu kabi yuqori natija tilaymiz!</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Detailed Review Section -->
+        <div class="review-section glass-card">
+          <div class="review-header">
+            <div>
+              <h3>Batafsil savollar tahlili (20 Test + 10 Mok)</h3>
+              <p>Har bir savolning to'g'ri javobi va yechimi bilan tanishing.</p>
+            </div>
+            <div class="review-filters" id="review-filters">
+              <button type="button" class="filter-chip active" data-filter="all">Barchasi</button>
+              <button type="button" class="filter-chip" data-filter="mok">Mok (21–30)</button>
+              <button type="button" class="filter-chip" data-filter="wrong">Xatolar</button>
+              <button type="button" class="filter-chip" data-filter="correct">To'g'rilar</button>
+              <button type="button" class="filter-chip" data-filter="flagged">Belgilanganlar</button>
+            </div>
+          </div>
+          <div class="review-list" id="review-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: COIN SHOP & LEADERBOARD ==================== -->
+    <section id="view-coins" class="view">
+      <div class="container">
+        <!-- Coin Hero Summary -->
+        <div class="coin-hero glass-card">
+          <div class="coin-hero-left">
+            <div class="hero-badge coin-badge-pill">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <circle cx="12" cy="12" r="9"/>
+                <path d="M12 7v10"/>
+              </svg>
+              <span>Har bir to'g'ri topilgan test savoliga +3 Coin!</span>
+            </div>
+            <h1 class="coin-hero-title">Coin Do‘koni va O‘rinlar</h1>
+            <p class="coin-hero-desc">
+              Testlarni yechib Coin to‘plang, reytingda yuqori o‘rinlarga chiqing va to‘plagan Coinlaringizga 3 000 dan 50 000 Coingacha bo‘lgan 10 xil sovg‘alardan xarid qiling!
+            </p>
+            <div class="coin-hero-actions">
+              <button type="button" class="btn btn-primary" id="coins-go-tests-btn">Test ishlab Coin yig‘ish</button>
+              <button type="button" class="btn btn-secondary" id="coins-go-home-btn">Bosh sahifa</button>
+            </div>
+          </div>
+
+          <div class="coin-stats-grid">
+            <div class="coin-stat-box is-wallet">
+              <span>Hamyondagi Coin</span>
+              <strong id="coin-wallet-balance">0</strong>
+              <small>Xarid qilish uchun</small>
+            </div>
+            <div class="coin-stat-box">
+              <span>Jami yig‘ilgan Coin</span>
+              <strong id="coin-total-earned">0</strong>
+              <small>Reyting hisobi</small>
+            </div>
+            <div class="coin-stat-box is-rank">
+              <span>Reytingdagi o‘rningiz</span>
+              <strong id="coin-user-rank">#1-o‘rin</strong>
+              <small>Haqiqiy ishtirokchilar</small>
+            </div>
+            <div class="coin-stat-box">
+              <span>Sotib olinganlar</span>
+              <strong id="coin-purchased-count">0 / 10</strong>
+              <small>Mening sovg‘alarim</small>
+            </div>
+          </div>
+        </div>
+
+        <!-- My Purchased Gifts Strip -->
+        <div class="my-gifts-panel glass-card hidden" id="my-gifts-panel">
+          <div class="my-gifts-head">
+            <h3>Mening sotib olgan sovg‘alarim</h3>
+            <span id="my-gifts-badge">0 ta</span>
+          </div>
+          <div class="my-gifts-list" id="my-gifts-list"></div>
+        </div>
+
+        <!-- Shop + Leaderboard Layout -->
+        <div class="coins-layout">
+          <!-- Left: 10 Shop Products -->
+          <div class="shop-section">
+            <div class="section-header compact-header">
+              <div>
+                <span class="section-tag">10 ta mahsulot • 3 000 – 50 000 Coin</span>
+                <h2 class="section-title">Sovg‘alar do‘koni</h2>
+              </div>
+            </div>
+            <div class="shop-grid" id="shop-products-grid"></div>
+          </div>
+
+          <!-- Right: Leaderboard (O'rinlar) -->
+          <aside class="leaderboard-panel glass-card">
+            <div class="lb-head">
+              <div>
+                <span class="section-tag">Musobaqa jadvali</span>
+                <h3>O‘rinlar (Reyting)</h3>
+              </div>
+              <span class="lb-rule-pill">+3 Coin / savol</span>
+            </div>
+            <div class="leaderboard-list" id="leaderboard-list"></div>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Floating Coin Toast -->
+  <div class="coin-toast hidden" id="coin-toast" role="status" aria-live="polite"></div>
+
+  <!-- ==================== MODAL: TEZKOR QOIDALAR (CHEATSHEET) ==================== -->
+  <div class="modal-backdrop hidden" id="modal-cheatsheet" role="dialog" aria-modal="true" aria-labelledby="cheatsheet-title">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-head">
+        <div>
+          <span class="section-tag">Imtihonoldi takrorlash</span>
+          <h2 id="cheatsheet-title">Eng muhim formulalar va qoidalar</h2>
+        </div>
+        <button type="button" class="icon-btn" id="close-cheatsheet-btn" aria-label="Yopish">✕</button>
+      </div>
+      <div class="cheatsheet-tabs">
+        <button type="button" class="cs-tab active" data-cs="math">Matematika</button>
+        <button type="button" class="cs-tab" data-cs="onatili">Ona tili</button>
+        <button type="button" class="cs-tab" data-cs="english">Ingliz tili</button>
+      </div>
+      <div class="modal-body" id="cheatsheet-body"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: PROFILE & ACCOUNT ==================== -->
+  <div class="modal-backdrop hidden" id="modal-profile" role="dialog" aria-modal="true" aria-labelledby="profile-modal-title">
+    <div class="modal-dialog modal-sm">
+      <div class="modal-head">
+        <h2 id="profile-modal-title">Shaxsiy hisob</h2>
+        <button type="button" class="icon-btn" id="close-profile-btn" aria-label="Yopish">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-hint">Ism va familiyangiz sertifikat hamda reyting jadvalida ko‘rinadi.</p>
+        <form id="profile-form" class="profile-form">
+          <div class="form-field">
+            <label for="student-first-input">Ism</label>
+            <input type="text" id="student-first-input" class="text-input" placeholder="Ismingiz" maxlength="30" required />
+          </div>
+          <div class="form-field">
+            <label for="student-last-input">Familiya</label>
+            <input type="text" id="student-last-input" class="text-input" placeholder="Familiyangiz" maxlength="35" required />
+          </div>
+          <div class="modal-actions modal-actions-split">
+            <button type="button" class="btn btn-outline btn-sm" id="logout-switch-btn">Boshqa hisob / Chiqish</button>
+            <div class="modal-actions-right">
+              <button type="button" class="btn btn-ghost" id="cancel-profile-btn">Bekor qilish</button>
+              <button type="submit" class="btn btn-primary">Saqlash</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CONFIRMATION ==================== -->
+  <div class="modal-backdrop hidden" id="modal-confirm" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="modal-dialog modal-sm">
+      <div class="modal-head">
+        <h2 id="confirm-title">Tasdiqlash</h2>
+        <button type="button" class="icon-btn" id="close-confirm-btn" aria-label="Yopish">✕</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirm-message" class="modal-hint"></p>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" id="confirm-cancel-btn">Qaytish</button>
+          <button type="button" class="btn btn-primary" id="confirm-ok-btn">Tasdiqlash</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script defer src="js/data-math.js"></script>
+  <script defer src="js/data-onatili.js"></script>
+  <script defer src="js/data-english.js"></script>
+  <script defer src="js/data-cheatsheet.js"></script>
+  <script defer src="js/data-shop.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>
