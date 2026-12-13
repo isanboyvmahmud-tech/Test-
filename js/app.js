@@ -5,8 +5,11 @@
     THEME: 'ms_theme',
     USERS: 'ms_users_v2',
     ACTIVE_USER: 'ms_active_user_id_v2',
-    LOCAL_IDS: 'ms_local_owned_ids_v2'
+    LOCAL_IDS: 'ms_local_owned_ids_v2',
+    VIP_UNLOCK_PREFIX: 'ms_vip_unlocked_'
   };
+
+  const PROTECTED_ACCOUNT_IDS = new Set(['mahmud_isanboyev']);
 
   const COINS_PER_CORRECT = 3;
 
@@ -39,7 +42,8 @@
     session: null,
     timerInterval: null,
     lastResult: null,
-    confirmCallback: null
+    confirmCallback: null,
+    pendingVipLogin: null
   };
 
   const $ = (id) => document.getElementById(id);
@@ -190,6 +194,33 @@
       .replace(/[^a-z0-9_'\u0400-\u04ff-]/g, '');
   }
 
+  function isVipUnlockedLocal(id) {
+    if (!id || !PROTECTED_ACCOUNT_IDS.has(id)) return true;
+    try {
+      return localStorage.getItem(`${STORAGE_KEYS.VIP_UNLOCK_PREFIX}${id}`) === '1';
+    } catch {
+      return false;
+    }
+  }
+
+  function markVipUnlockedLocal(id) {
+    if (!id) return;
+    try {
+      localStorage.setItem(`${STORAGE_KEYS.VIP_UNLOCK_PREFIX}${id}`, '1');
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
+  function clearVipUnlockedLocal(id) {
+    if (!id) return;
+    try {
+      localStorage.removeItem(`${STORAGE_KEYS.VIP_UNLOCK_PREFIX}${id}`);
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
   function persistActiveUserChanges(syncServer = true) {
     const user = getActiveUser();
     if (user) user.updatedAt = Date.now();
@@ -227,7 +258,14 @@
 
     const active = getActiveUser();
     if (active) {
-      enterMainSite(active, false);
+      if (PROTECTED_ACCOUNT_IDS.has(active.id) && !isVipUnlockedLocal(active.id)) {
+        showOnboardingScreen();
+        $('reg-first-name').value = active.firstName || 'Mahmud';
+        $('reg-last-name').value = active.lastName || 'Isanboyev';
+        openPinModalForUser(active.id, active.firstName || 'Mahmud', active.lastName || 'Isanboyev');
+      } else {
+        enterMainSite(active, false);
+      }
     } else {
       showOnboardingScreen();
     }
@@ -295,6 +333,16 @@
 
     errEl.classList.add('hidden');
     const id = makeUserId(firstName, lastName) || `user_${Date.now()}`;
+
+    if (PROTECTED_ACCOUNT_IDS.has(id) && !isVipUnlockedLocal(id)) {
+      openPinModalForUser(id, firstName, lastName);
+      return;
+    }
+
+    finalizeUserEntry(id, firstName, lastName, null, true);
+  }
+
+  function finalizeUserEntry(id, firstName, lastName, vipGrantCoins, showWelcome) {
     let user = state.users.find((u) => u.id === id);
 
     if (!user) {
@@ -326,14 +374,27 @@
       user.updatedAt = Date.now();
     }
 
+    if (vipGrantCoins && vipGrantCoins > 0 && !user.vipGrantApplied) {
+      user.walletCoins = Math.max(user.walletCoins || 0, vipGrantCoins);
+      user.totalEarnedCoins = Math.max(user.totalEarnedCoins || 0, vipGrantCoins);
+      if (!user.avgGrade || user.avgGrade === '--') user.avgGrade = 'A+';
+      user.vipGrantApplied = true;
+    }
+
     markLocalOwned(user.id);
     state.activeUserId = user.id;
     saveUsersLocal();
     syncUsersWithServer(true);
-    enterMainSite(user, true);
+    enterMainSite(user, showWelcome);
   }
 
   function enterMainSite(user, showWelcome) {
+    if (PROTECTED_ACCOUNT_IDS.has(user.id) && !isVipUnlockedLocal(user.id)) {
+      showOnboardingScreen();
+      openPinModalForUser(user.id, user.firstName || 'Mahmud', user.lastName || 'Isanboyev');
+      return;
+    }
+
     $('navbar').classList.remove('hidden');
     $('mobile-bottom-nav').classList.remove('hidden');
     renderProfileUI();
@@ -350,6 +411,9 @@
   }
 
   function logoutToOnboarding() {
+    if (state.activeUserId && PROTECTED_ACCOUNT_IDS.has(state.activeUserId)) {
+      clearVipUnlockedLocal(state.activeUserId);
+    }
     state.activeUserId = null;
     state.lastResult = null;
     saveUsersLocal();
@@ -1389,10 +1453,22 @@
     $('modal-confirm').classList.remove('hidden');
   }
 
+  function openPinModalForUser(id, firstName, lastName) {
+    state.pendingVipLogin = { id, firstName, lastName };
+    $('vip-pin-input').value = '';
+    $('vip-pin-error').textContent = '';
+    $('vip-pin-error').classList.add('hidden');
+    $('vip-pin-submit-btn').disabled = false;
+    $('vip-pin-submit-btn').textContent = 'Tasdiqlash';
+    $('modal-pin').classList.remove('hidden');
+    setTimeout(() => $('vip-pin-input').focus(), 40);
+  }
+
   function closeAllModals() {
     $('modal-cheatsheet').classList.add('hidden');
     $('modal-profile').classList.add('hidden');
     $('modal-confirm').classList.add('hidden');
+    $('modal-pin').classList.add('hidden');
   }
 
   /* ==================== Event Bindings ==================== */
@@ -1408,10 +1484,88 @@
       if (!btn) return;
       const user = state.users.find((u) => u.id === btn.dataset.loginId);
       if (!user) return;
+      if (PROTECTED_ACCOUNT_IDS.has(user.id) && !isVipUnlockedLocal(user.id)) {
+        openPinModalForUser(user.id, user.firstName || 'Mahmud', user.lastName || 'Isanboyev');
+        return;
+      }
       markLocalOwned(user.id);
       state.activeUserId = user.id;
       saveUsersLocal();
       enterMainSite(user, true);
+    });
+
+    $('close-pin-btn').addEventListener('click', () => {
+      state.pendingVipLogin = null;
+      closeAllModals();
+    });
+
+    $('vip-pin-cancel-btn').addEventListener('click', () => {
+      state.pendingVipLogin = null;
+      closeAllModals();
+    });
+
+    $('vip-pin-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const pending = state.pendingVipLogin;
+      if (!pending) return;
+
+      const pin = $('vip-pin-input').value.trim();
+      const errEl = $('vip-pin-error');
+      const submitBtn = $('vip-pin-submit-btn');
+
+      if (!pin) {
+        errEl.textContent = 'Iltimos, maxfiy PIN-kodni kiriting.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      if (!canUseServerApi()) {
+        errEl.textContent = 'PIN-kodni tekshirish uchun server (http/https) ulanishi zarur.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      errEl.classList.add('hidden');
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Tekshirilmoqda...';
+
+      fetch('/api/vip-unlock', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId: pending.id, pin })
+      })
+        .then(async (res) => ({ ok: res.ok, data: await res.json().catch(() => ({})) }))
+        .then(({ ok, data }) => {
+          if (!ok || !data || !data.ok) {
+            errEl.textContent = (data && data.error) || 'Noto‘g‘ri PIN-kod! Qayta urinib ko‘ring.';
+            errEl.classList.remove('hidden');
+            $('vip-pin-input').focus();
+            return;
+          }
+
+          markVipUnlockedLocal(pending.id);
+          state.pendingVipLogin = null;
+          closeAllModals();
+          finalizeUserEntry(
+            pending.id,
+            pending.firstName,
+            pending.lastName,
+            Number(data.coins) || 0,
+            false
+          );
+          const active = getActiveUser();
+          showToast(
+            `Hisob tasdiqlandi! ${formatNumber(active ? active.walletCoins : data.coins)} Coin tayyor!`
+          );
+        })
+        .catch(() => {
+          errEl.textContent = 'Server bilan bog‘lanib bo‘lmadi. Qayta urinib ko‘ring.';
+          errEl.classList.remove('hidden');
+        })
+        .finally(() => {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Tasdiqlash';
+        });
     });
 
     $('refresh-leaders-btn').addEventListener('click', () => {

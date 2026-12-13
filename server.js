@@ -8,6 +8,8 @@ const HOST = process.env.HOST || '0.0.0.0';
 const START_PORT = Number(process.env.PORT) || 5173;
 const USERS_DB_FILE = path.join(ROOT_DIR, 'users-db.json');
 const notifyPurchaseHandler = require('./api/notify-purchase');
+const vipUnlockHandler = require('./api/vip-unlock');
+const { ensureOwnerInUsers } = require('./api/_owner');
 
 function loadLocalEnv() {
   for (const name of ['.env.local', '.env']) {
@@ -92,10 +94,37 @@ function resolveSafePath(urlPath) {
   return resolved;
 }
 
+function forwardToVercelHandler(handler, req, res) {
+  const wrapRes = {
+    status(code) {
+      return {
+        json(obj) {
+          res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+          res.end(JSON.stringify(obj));
+        }
+      };
+    }
+  };
+  if (req.method === 'GET') {
+    handler(req, wrapRes);
+    return true;
+  }
+  let body = '';
+  req.on('data', (chunk) => {
+    body += chunk;
+    if (body.length > 1e6) req.destroy();
+  });
+  req.on('end', () => {
+    req.body = body;
+    handler(req, wrapRes);
+  });
+  return true;
+}
+
 function handleApi(req, res) {
   const urlPath = (req.url || '').split('?')[0];
   if (urlPath === '/api/users' && req.method === 'GET') {
-    const users = readUsersDb();
+    const users = ensureOwnerInUsers(readUsersDb());
     res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
     res.end(JSON.stringify({ users }));
     return true;
@@ -111,7 +140,7 @@ function handleApi(req, res) {
       try {
         const payload = JSON.parse(body || '{}');
         const incoming = Array.isArray(payload.users) ? payload.users : payload.user ? [payload.user] : [];
-        const merged = mergeUsers(readUsersDb(), incoming);
+        const merged = ensureOwnerInUsers(mergeUsers(readUsersDb(), incoming));
         writeUsersDb(merged);
         res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
         res.end(JSON.stringify({ users: merged }));
@@ -122,31 +151,13 @@ function handleApi(req, res) {
     });
     return true;
   }
+
   if (urlPath === '/api/notify-purchase') {
-    const wrapRes = {
-      status(code) {
-        return {
-          json(obj) {
-            res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
-            res.end(JSON.stringify(obj));
-          }
-        };
-      }
-    };
-    if (req.method === 'GET') {
-      notifyPurchaseHandler(req, wrapRes);
-      return true;
-    }
-    let body = '';
-    req.on('data', (chunk) => {
-      body += chunk;
-      if (body.length > 1e6) req.destroy();
-    });
-    req.on('end', () => {
-      req.body = body;
-      notifyPurchaseHandler(req, wrapRes);
-    });
-    return true;
+    return forwardToVercelHandler(notifyPurchaseHandler, req, res);
+  }
+
+  if (urlPath === '/api/vip-unlock') {
+    return forwardToVercelHandler(vipUnlockHandler, req, res);
   }
 
   return false;

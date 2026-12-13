@@ -1,6 +1,7 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const { ensureOwnerInUsers } = require('./_owner');
 
 const TMP_DB_FILE = path.join(os.tmpdir(), 'ms-global-users.json');
 const HASH_KEY = 'ms_leaderboard_users_v1';
@@ -52,11 +53,7 @@ function mergeLeaderboardUsers(existing, incoming) {
       );
     }
   });
-  return Array.from(map.values()).sort((a, b) => {
-    if (b.totalEarnedCoins !== a.totalEarnedCoins) return b.totalEarnedCoins - a.totalEarnedCoins;
-    if (b.solvedCount !== a.solvedCount) return b.solvedCount - a.solvedCount;
-    return a.createdAt - b.createdAt;
-  });
+  return ensureOwnerInUsers(Array.from(map.values()));
 }
 
 async function redisCommand(cfg, command) {

@@ -2339,6 +2339,7 @@ body {
   display: flex;
   flex-direction: column;
   gap: 3px;
+  min-width: 0;
 }
 
 .coin-stat-box.is-wallet {
@@ -2359,8 +2360,10 @@ body {
 
 .coin-stat-box strong {
   font-family: var(--font-mono);
-  font-size: 1.4rem;
+  font-size: clamp(0.9rem, 1.5vw, 1.32rem);
   font-weight: 800;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
   color: var(--text);
 }
 
@@ -2676,13 +2679,16 @@ body {
   flex-direction: column;
   align-items: flex-end;
   flex-shrink: 0;
+  max-width: 60%;
+  text-align: right;
 }
 
 .lb-coins {
   font-family: var(--font-mono);
-  font-size: 0.88rem;
+  font-size: clamp(0.76rem, 1.35vw, 0.88rem);
   font-weight: 800;
   color: var(--gold);
+  overflow-wrap: anywhere;
 }
 
 .lb-grade {
@@ -2962,8 +2968,10 @@ body {
 
 .spotlight-stats strong {
   font-family: var(--font-mono);
-  font-size: 1.7rem;
+  font-size: clamp(1.05rem, 2vw, 1.55rem);
   font-weight: 800;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
   color: #fcd34d;
 }
 
@@ -3035,6 +3043,23 @@ body {
   .navbar-inner {
     height: 62px;
     gap: 8px;
+  }
+
+  .coin-chip {
+    padding: 6px 10px;
+    gap: 6px;
+    max-width: 150px;
+  }
+
+  .coin-chip strong {
+    font-size: 0.78rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .coin-chip small {
+    display: none;
   }
 
   .nav-links {
@@ -3163,10 +3188,6 @@ body {
     grid-template-columns: 1fr;
   }
 
-  .coin-chip small {
-    display: none;
-  }
-
   .palette-grid {
     grid-template-columns: repeat(5, 1fr);
   }
@@ -3177,6 +3198,14 @@ body {
 }
 
 @media (max-width: 520px) {
+  .coin-stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .coin-chip {
+    max-width: 112px;
+  }
+
   .brand-text small {
     display: none;
   }

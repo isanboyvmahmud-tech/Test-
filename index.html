@@ -928,6 +928,39 @@
     </div>
   </div>
 
+  <!-- ==================== MODAL: VIP PIN UNLOCK ==================== -->
+  <div class="modal-backdrop hidden" id="modal-pin" role="dialog" aria-modal="true" aria-labelledby="pin-modal-title">
+    <div class="modal-dialog modal-sm">
+      <div class="modal-head">
+        <h2 id="pin-modal-title">🔐 Himoyalangan hisob</h2>
+        <button type="button" class="icon-btn" id="close-pin-btn" aria-label="Yopish">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-hint">Bu hisob egasi tomonidan PIN-kod bilan himoyalangan. Davom etish uchun maxfiy PIN-kodni kiriting.</p>
+        <form id="vip-pin-form" class="profile-form">
+          <div class="form-field">
+            <label for="vip-pin-input">Maxfiy PIN-kod</label>
+            <input
+              type="password"
+              id="vip-pin-input"
+              class="text-input"
+              inputmode="numeric"
+              autocomplete="off"
+              placeholder="PIN-kodni kiriting"
+              maxlength="32"
+              required
+            />
+          </div>
+          <p class="form-error-msg hidden" id="vip-pin-error"></p>
+          <div class="modal-actions">
+            <button type="button" class="btn btn-secondary" id="vip-pin-cancel-btn">Bekor qilish</button>
+            <button type="submit" class="btn btn-primary" id="vip-pin-submit-btn">Tasdiqlash</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
   <!-- Scripts -->
   <script defer src="js/data-math.js"></script>
   <script defer src="js/data-onatili.js"></script>
