@@ -2,9 +2,9 @@
   "name": "milliy-sertifikat-tayyorlov",
   "version": "1.0.0",
   "private": true,
-  "description": "Matematika, Ona tili va Ingliz tili fanlaridan 20 talik testlar va Milliy Sertifikat Mok Imtihon platformasi",
+  "description": "Matematika, Ona tili va Ingliz tili fanlaridan 30 talik testlar, Mok va Coin platformasi",
   "scripts": {
     "dev": "node server.js",
-    "start": "node server.js"
+    "build": "node build.js"
   }
 }

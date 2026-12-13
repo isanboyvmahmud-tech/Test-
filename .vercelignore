@@ -1,5 +1,5 @@
-server.js
 users-db.json
-README.md
 .git
 .gitignore
+README.md
+dist

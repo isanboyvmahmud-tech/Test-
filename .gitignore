@@ -1,4 +1,5 @@
 node_modules/
+dist/
 users-db.json
 *.log
 .DS_Store
