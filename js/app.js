@@ -139,8 +139,30 @@
   }
 
   /* ==================== Initialization ==================== */
+  function initTelegramWebApp() {
+    const tg = typeof window !== 'undefined' && window.Telegram && window.Telegram.WebApp;
+    if (!tg) return;
+    try {
+      if (typeof tg.ready === 'function') tg.ready();
+      if (typeof tg.expand === 'function') tg.expand();
+      if (!localStorage.getItem(STORAGE_KEYS.THEME) && tg.colorScheme) {
+        applyTheme(tg.colorScheme === 'dark' ? 'dark' : 'light');
+      }
+      const tgUser = tg.initDataUnsafe && tg.initDataUnsafe.user;
+      if (tgUser && tgUser.first_name) {
+        const firstEl = $('reg-first-name');
+        const lastEl = $('reg-last-name');
+        if (firstEl && !firstEl.value) firstEl.value = tgUser.first_name;
+        if (lastEl && !lastEl.value && tgUser.last_name) lastEl.value = tgUser.last_name;
+      }
+    } catch {
+      // Ignore outside Telegram
+    }
+  }
+
   function init() {
     applyTheme(state.theme);
+    initTelegramWebApp();
     bindEvents();
     rotateDailyTip();
 
