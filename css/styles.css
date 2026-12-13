@@ -2894,6 +2894,88 @@ body {
   gap: 8px;
 }
 
+/* ==================== PUBLIC TOP COIN LEADERS (HOME) ==================== */
+.leaders-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.leaders-showcase-grid {
+  display: grid;
+  grid-template-columns: 0.9fr 1.35fr;
+  gap: 20px;
+  align-items: stretch;
+}
+
+.top-leader-spotlight {
+  background: linear-gradient(135deg, #1e1b4b 0%, #312e81 55%, #b45309 100%);
+  color: #fff;
+  border-radius: var(--radius-lg);
+  padding: 26px;
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  position: relative;
+  overflow: hidden;
+}
+
+.top-leader-spotlight::after {
+  content: '';
+  position: absolute;
+  width: 220px;
+  height: 220px;
+  right: -60px;
+  top: -60px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(251, 191, 36, 0.25), transparent 70%);
+  pointer-events: none;
+}
+
+.spotlight-badge {
+  display: inline-flex;
+  align-self: flex-start;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(251, 191, 36, 0.2);
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  color: #fde68a;
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.spotlight-name {
+  font-size: clamp(1.35rem, 2.3vw, 1.85rem);
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.spotlight-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.spotlight-stats strong {
+  font-family: var(--font-mono);
+  font-size: 1.7rem;
+  font-weight: 800;
+  color: #fcd34d;
+}
+
+.spotlight-stats span {
+  font-size: 0.86rem;
+  color: #e2e8f0;
+}
+
+.home-leaders-card {
+  padding: 20px;
+}
+
 /* ==================== MOBILE BOTTOM NAVIGATION ==================== */
 .mobile-bottom-nav {
   display: none;
@@ -2906,7 +2988,8 @@ body {
   .results-details-grid,
   .coin-hero,
   .coins-layout,
-  .onboarding-shell {
+  .onboarding-shell,
+  .leaders-showcase-grid {
     grid-template-columns: 1fr;
   }
 

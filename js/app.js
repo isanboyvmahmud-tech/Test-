@@ -4,7 +4,8 @@
   const STORAGE_KEYS = {
     THEME: 'ms_theme',
     USERS: 'ms_users_v2',
-    ACTIVE_USER: 'ms_active_user_id_v2'
+    ACTIVE_USER: 'ms_active_user_id_v2',
+    LOCAL_IDS: 'ms_local_owned_ids_v2'
   };
 
   const COINS_PER_CORRECT = 3;
@@ -27,9 +28,12 @@
     'Ertaga imtihondan oldin yetarlicha uxlang: tiniq fikr va xotirjamlik eng kuchli qurolingizdir!'
   ];
 
+  const initialUsers = loadUsers();
+
   const state = {
     theme: localStorage.getItem(STORAGE_KEYS.THEME) || 'light',
-    users: loadUsers(),
+    users: initialUsers,
+    localOwnedIds: loadLocalOwnedIds(initialUsers),
     activeUserId: localStorage.getItem(STORAGE_KEYS.ACTIVE_USER) || null,
     toastTimer: null,
     session: null,
@@ -58,6 +62,40 @@
     }
   }
 
+  function loadLocalOwnedIds(users) {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEYS.LOCAL_IDS);
+      if (raw !== null) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) return new Set(parsed);
+      }
+      const seeded = new Set();
+      const activeId = localStorage.getItem(STORAGE_KEYS.ACTIVE_USER);
+      if (activeId) seeded.add(activeId);
+      (users || []).forEach((u) => {
+        if (u && u.id && ('walletCoins' in u || Array.isArray(u.history))) {
+          seeded.add(u.id);
+        }
+      });
+      if (seeded.size > 0) {
+        localStorage.setItem(STORAGE_KEYS.LOCAL_IDS, JSON.stringify(Array.from(seeded)));
+      }
+      return seeded;
+    } catch {
+      return new Set();
+    }
+  }
+
+  function markLocalOwned(id) {
+    if (!id) return;
+    state.localOwnedIds.add(id);
+    try {
+      localStorage.setItem(STORAGE_KEYS.LOCAL_IDS, JSON.stringify(Array.from(state.localOwnedIds)));
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
   function saveUsersLocal() {
     localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(state.users));
     if (state.activeUserId) {
@@ -69,12 +107,26 @@
 
   function mergeUserLists(localList, remoteList) {
     const map = new Map();
-    [...localList, ...remoteList].forEach((u) => {
+    (localList || []).forEach((u) => {
       if (!u || !u.id) return;
       const prev = map.get(u.id);
       if (!prev || (u.updatedAt || 0) >= (prev.updatedAt || 0)) {
         map.set(u.id, u);
       }
+    });
+    (remoteList || []).forEach((u) => {
+      if (!u || !u.id) return;
+      const prev = map.get(u.id);
+      if (!prev) {
+        map.set(u.id, u);
+        return;
+      }
+      const merged =
+        (u.updatedAt || 0) > (prev.updatedAt || 0) ? { ...prev, ...u } : { ...u, ...prev };
+      if (prev.history !== undefined) merged.history = prev.history;
+      if (prev.purchases !== undefined) merged.purchases = prev.purchases;
+      if (prev.walletCoins !== undefined) merged.walletCoins = prev.walletCoins;
+      map.set(u.id, merged);
     });
     return Array.from(map.values());
   }
@@ -85,19 +137,22 @@
       typeof window !== 'undefined' &&
       window.location &&
       typeof window.location.protocol === 'string' &&
-      window.location.protocol.startsWith('http') &&
-      ['localhost', '127.0.0.1'].includes(window.location.hostname)
+      window.location.protocol.startsWith('http')
     );
   }
 
-  function syncUsersWithServer(pushCurrent) {
-    if (!canUseServerApi()) return;
-    const method = pushCurrent ? 'POST' : 'GET';
-    const opts = pushCurrent
+  function syncUsersWithServer(pushCurrent, showRefreshToast = false) {
+    if (!canUseServerApi()) {
+      if (showRefreshToast) showToast('Reyting yangilandi!');
+      return;
+    }
+    const localUsers = state.users.filter((u) => state.localOwnedIds.has(u.id));
+    const shouldPost = Boolean(pushCurrent && localUsers.length > 0);
+    const opts = shouldPost
       ? {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ users: state.users })
+          body: JSON.stringify({ users: localUsers })
         }
       : { method: 'GET' };
 
@@ -112,10 +167,14 @@
         } else {
           renderProfileUI();
           renderCoinHeaderUI();
-          if (views.coins.classList.contains('active')) renderCoinsView();
+          renderHomeLeaders();
+          if (views.coins && views.coins.classList.contains('active')) renderCoinsView();
         }
+        if (showRefreshToast) showToast('Global reyting yangilandi!');
       })
-      .catch(() => {});
+      .catch(() => {
+        if (showRefreshToast) showToast('Internet aloqasini tekshiring');
+      });
   }
 
   function getActiveUser() {
@@ -173,7 +232,7 @@
       showOnboardingScreen();
     }
 
-    syncUsersWithServer(state.users.length > 0);
+    syncUsersWithServer(state.localOwnedIds.size > 0);
   }
 
   function applyTheme(theme) {
@@ -204,14 +263,15 @@
   function renderExistingAccountChips() {
     const wrap = $('reg-existing-wrap');
     const list = $('reg-existing-accounts');
-    if (!state.users.length) {
+    const ownUsers = state.users.filter((u) => state.localOwnedIds.has(u.id));
+    if (!ownUsers.length) {
       wrap.classList.add('hidden');
       list.innerHTML = '';
       return;
     }
 
     wrap.classList.remove('hidden');
-    list.innerHTML = state.users
+    list.innerHTML = ownUsers
       .map(
         (u) => `
         <button type="button" class="onb-account-chip" data-login-id="${escapeHtml(u.id)}">
@@ -257,9 +317,16 @@
       user.firstName = firstName;
       user.lastName = lastName;
       user.fullName = `${firstName} ${lastName}`;
+      if (typeof user.walletCoins !== 'number') user.walletCoins = user.totalEarnedCoins || 0;
+      if (typeof user.totalEarnedCoins !== 'number') user.totalEarnedCoins = 0;
+      if (typeof user.solvedCount !== 'number') user.solvedCount = 0;
+      if (!user.avgGrade) user.avgGrade = '--';
+      if (!user.purchases || typeof user.purchases !== 'object') user.purchases = {};
+      if (!Array.isArray(user.history)) user.history = [];
       user.updatedAt = Date.now();
     }
 
+    markLocalOwned(user.id);
     state.activeUserId = user.id;
     saveUsersLocal();
     syncUsersWithServer(true);
@@ -329,6 +396,7 @@
     persistActiveUserChanges(true);
 
     renderCoinHeaderUI();
+    renderHomeLeaders();
     if (views.coins && views.coins.classList.contains('active')) {
       renderCoinsView();
     }
@@ -387,6 +455,7 @@
       }
     });
 
+    renderHomeLeaders();
     renderHistoryList(history);
   }
 
@@ -1047,6 +1116,62 @@
   }
 
   /* ==================== Coin Shop & Real Leaderboard (O'rinlar) ==================== */
+  function formatLeaderRowHtml(entry, rank) {
+    const rankClass = rank <= 3 ? `rank-${rank}` : '';
+    return `
+      <div class="lb-row ${entry.isUser ? 'is-user' : ''}">
+        <div class="lb-left">
+          <span class="lb-rank ${rankClass}">${rank}</span>
+          <div class="lb-user-info">
+            <span class="lb-name">${escapeHtml(entry.name)}${entry.isUser ? ' (Siz)' : ''}</span>
+            <span class="lb-meta">${formatNumber(entry.solved)} ta to‘g‘ri javob</span>
+          </div>
+        </div>
+        <div class="lb-right">
+          <span class="lb-coins">${formatNumber(entry.coins)} Coin</span>
+          <span class="lb-grade">Daraja: ${escapeHtml(entry.grade)}</span>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderHomeLeaders() {
+    const nameEl = $('spotlight-leader-name');
+    const coinsEl = $('spotlight-leader-coins');
+    const metaEl = $('spotlight-leader-meta');
+    const listEl = $('home-leaders-list');
+    if (!nameEl || !coinsEl || !metaEl || !listEl) return;
+
+    const entries = buildLeaderboardEntries();
+    if (!entries.length) {
+      nameEl.textContent = 'Hozircha bo‘sh';
+      coinsEl.textContent = '0 Coin';
+      metaEl.textContent = 'Ro‘yxatdan o‘tib test ishlang';
+      listEl.innerHTML =
+        '<div class="lb-empty-note">Hali hech kim ro‘yxatdan o‘tmagan va Coin to‘plamagan.</div>';
+      return;
+    }
+
+    const top = entries[0];
+    nameEl.textContent = `${top.name}${top.isUser ? ' (Siz)' : ''}`;
+    coinsEl.textContent = `${formatNumber(top.coins)} Coin`;
+    metaEl.textContent = `${formatNumber(top.solved)} ta to‘g‘ri javob • Daraja: ${top.grade}`;
+
+    const visible = entries.slice(0, 5);
+    let rowsHtml = visible.map((entry, idx) => formatLeaderRowHtml(entry, idx + 1)).join('');
+    const userIdx = entries.findIndex((e) => e.isUser);
+    if (userIdx >= 5) {
+      rowsHtml += formatLeaderRowHtml(entries[userIdx], userIdx + 1);
+    }
+
+    const extraHint =
+      entries.length === 1
+        ? '<div class="lb-empty-note">Boshqa o‘quvchilar ham ro‘yxatdan o‘tib test ishlashsa, barcha uchun shu ro‘yxatda ko‘rinadi!</div>'
+        : '';
+
+    listEl.innerHTML = rowsHtml + extraHint;
+  }
+
   function buildLeaderboardEntries() {
     return [...state.users]
       .map((u) => ({
@@ -1147,25 +1272,7 @@
     }
 
     const rowsHtml = entries
-      .map((entry, idx) => {
-        const rank = idx + 1;
-        const rankClass = rank <= 3 ? `rank-${rank}` : '';
-        return `
-          <div class="lb-row ${entry.isUser ? 'is-user' : ''}">
-            <div class="lb-left">
-              <span class="lb-rank ${rankClass}">${rank}</span>
-              <div class="lb-user-info">
-                <span class="lb-name">${escapeHtml(entry.name)}${entry.isUser ? ' (Siz)' : ''}</span>
-                <span class="lb-meta">${formatNumber(entry.solved)} ta to‘g‘ri javob</span>
-              </div>
-            </div>
-            <div class="lb-right">
-              <span class="lb-coins">${formatNumber(entry.coins)} Coin</span>
-              <span class="lb-grade">Daraja: ${escapeHtml(entry.grade)}</span>
-            </div>
-          </div>
-        `;
-      })
+      .map((entry, idx) => formatLeaderRowHtml(entry, idx + 1))
       .join('');
 
     const extraHint =
@@ -1301,9 +1408,38 @@
       if (!btn) return;
       const user = state.users.find((u) => u.id === btn.dataset.loginId);
       if (!user) return;
+      markLocalOwned(user.id);
       state.activeUserId = user.id;
       saveUsersLocal();
       enterMainSite(user, true);
+    });
+
+    $('refresh-leaders-btn').addEventListener('click', () => {
+      syncUsersWithServer(state.localOwnedIds.size > 0, true);
+      renderHomeLeaders();
+    });
+
+    $('open-coins-from-home-btn').addEventListener('click', () => {
+      if (!getActiveUser()) return;
+      const goCoins = () => {
+        setActiveNav('coins');
+        syncUsersWithServer(false);
+        renderCoinsView();
+        showView('coins');
+      };
+      if (state.session) {
+        openConfirmModal(
+          'Testdan chiqish',
+          'Joriy testdan chiqib, Coin do‘koniga o‘tasizmi?',
+          () => {
+            stopTimer();
+            state.session = null;
+            goCoins();
+          }
+        );
+      } else {
+        goCoins();
+      }
     });
 
     $('theme-toggle-btn').addEventListener('click', () => {
@@ -1312,8 +1448,13 @@
 
     $('nav-home-brand').addEventListener('click', () => {
       if (!getActiveUser()) return;
-      if (state.session) requestExitQuiz();
-      else showView('home');
+      if (state.session) {
+        requestExitQuiz();
+      } else {
+        syncUsersWithServer(false);
+        renderHomeLeaders();
+        showView('home');
+      }
     });
 
     document.querySelectorAll('.nav-link[data-nav], .mob-nav-btn[data-nav]').forEach((btn) => {
@@ -1328,6 +1469,8 @@
             showView('coins');
             return;
           }
+          syncUsersWithServer(false);
+          renderHomeLeaders();
           showView('home');
           if (target === 'subjects') {
             $('subjects-section').scrollIntoView({ behavior: 'smooth' });
