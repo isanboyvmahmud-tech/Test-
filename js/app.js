@@ -85,7 +85,8 @@
       typeof window !== 'undefined' &&
       window.location &&
       typeof window.location.protocol === 'string' &&
-      window.location.protocol.startsWith('http')
+      window.location.protocol.startsWith('http') &&
+      ['localhost', '127.0.0.1'].includes(window.location.hostname)
     );
   }
 
