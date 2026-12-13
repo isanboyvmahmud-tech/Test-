@@ -1,6 +1,8 @@
 node_modules/
 dist/
 users-db.json
+.env
+.env.local
 *.log
 .DS_Store
 Thumbs.db

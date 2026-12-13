@@ -7,6 +7,22 @@ const ROOT_DIR = __dirname;
 const HOST = process.env.HOST || '0.0.0.0';
 const START_PORT = Number(process.env.PORT) || 5173;
 const USERS_DB_FILE = path.join(ROOT_DIR, 'users-db.json');
+const notifyPurchaseHandler = require('./api/notify-purchase');
+
+function loadLocalEnv() {
+  for (const name of ['.env.local', '.env']) {
+    const envPath = path.join(ROOT_DIR, name);
+    if (!fs.existsSync(envPath)) continue;
+    const lines = fs.readFileSync(envPath, 'utf8').split(/\r?\n/);
+    lines.forEach((line) => {
+      const m = line.match(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)\s*$/);
+      if (m && !(m[1] in process.env)) {
+        process.env[m[1]] = m[2].replace(/^['"]|['"]$/g, '');
+      }
+    });
+  }
+}
+loadLocalEnv();
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -106,6 +122,33 @@ function handleApi(req, res) {
     });
     return true;
   }
+  if (urlPath === '/api/notify-purchase') {
+    const wrapRes = {
+      status(code) {
+        return {
+          json(obj) {
+            res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+            res.end(JSON.stringify(obj));
+          }
+        };
+      }
+    };
+    if (req.method === 'GET') {
+      notifyPurchaseHandler(req, wrapRes);
+      return true;
+    }
+    let body = '';
+    req.on('data', (chunk) => {
+      body += chunk;
+      if (body.length > 1e6) req.destroy();
+    });
+    req.on('end', () => {
+      req.body = body;
+      notifyPurchaseHandler(req, wrapRes);
+    });
+    return true;
+  }
+
   return false;
 }
 

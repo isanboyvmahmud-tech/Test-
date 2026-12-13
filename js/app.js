@@ -1176,6 +1176,39 @@
     lbEl.innerHTML = rowsHtml + extraHint;
   }
 
+  function notifyPurchaseToTelegram(user, product) {
+    if (
+      typeof fetch !== 'function' ||
+      !window.location ||
+      !window.location.protocol ||
+      !window.location.protocol.startsWith('http')
+    ) {
+      return;
+    }
+
+    const tg = window.Telegram && window.Telegram.WebApp;
+    const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
+
+    fetch('/api/notify-purchase', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        buyerName: user.fullName || 'Talaba',
+        productName: product.name,
+        price: product.price,
+        walletAfter: user.walletCoins || 0,
+        totalCoins: user.totalEarnedCoins || 0,
+        telegramUser: tgUser
+          ? {
+              id: tgUser.id,
+              first_name: tgUser.first_name || '',
+              username: tgUser.username || ''
+            }
+          : null
+      })
+    }).catch(() => {});
+  }
+
   function requestBuyProduct(productId) {
     const user = getActiveUser();
     const shop = window.SHOP_DATA;
@@ -1197,6 +1230,7 @@
         user.purchases = user.purchases || {};
         user.purchases[product.id] = (user.purchases[product.id] || 0) + 1;
         persistActiveUserChanges(true);
+        notifyPurchaseToTelegram(user, product);
         renderCoinHeaderUI();
         renderCoinsView();
         showToast(`Tabriklaymiz! ${product.name} sotib olindi!`);

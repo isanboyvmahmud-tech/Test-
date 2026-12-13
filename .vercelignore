@@ -1,5 +1,7 @@
 users-db.json
 .git
 .gitignore
+.env
+.env.local
 README.md
 dist
